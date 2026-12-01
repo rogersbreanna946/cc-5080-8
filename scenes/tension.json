@@ -1,0 +1,104 @@
+{
+  "name": "Irreconcilable (conflict evidence)",
+  "duration": 2.4,
+  "fps": 60,
+  "canvas": {
+    "width": 1000,
+    "height": 620
+  },
+  "objects": [
+    {
+      "id": "host",
+      "type": "rect",
+      "label": "Host",
+      "w": 180,
+      "h": 180,
+      "x": [
+        {
+          "t": 0,
+          "v": -120
+        },
+        {
+          "t": 2.4,
+          "v": 120
+        }
+      ],
+      "y": 0,
+      "anchor": {
+        "to": "frame",
+        "pt": {
+          "sx": 0,
+          "sy": 0
+        }
+      },
+      "movable": true,
+      "style": {
+        "fill": "#355c7d",
+        "radius": 26
+      }
+    },
+    {
+      "id": "pin",
+      "type": "rect",
+      "label": "Pinned to the host edge, cannot detach",
+      "w": 90,
+      "h": 54,
+      "x": 0,
+      "y": 0,
+      "anchor": {
+        "to": "host",
+        "pt": {
+          "sx": -1,
+          "sy": 0
+        }
+      },
+      "movable": false,
+      "style": {
+        "fill": "#f4a261",
+        "radius": 8
+      }
+    }
+  ],
+  "frame": [
+    {
+      "t": 0,
+      "w": 1000,
+      "h": 620
+    }
+  ],
+  "constraints": [
+    {
+      "id": "must-separate",
+      "type": "separate",
+      "a": "host",
+      "b": "pin",
+      "gap": 40,
+      "label": "the badge must stay 40px clear of the host"
+    },
+    {
+      "id": "pin-pinned",
+      "type": "anchored",
+      "object": "pin",
+      "self": {
+        "box": "center"
+      },
+      "to": "host",
+      "mode": "at-most",
+      "gap": 2,
+      "label": "the badge must touch the host edge"
+    },
+    {
+      "id": "frame-safe",
+      "type": "inside-frame",
+      "objects": [
+        "host",
+        "pin"
+      ],
+      "margin": 12
+    }
+  ],
+  "solver": {
+    "lockEndpoints": true,
+    "maxPasses": 8
+  }
+}

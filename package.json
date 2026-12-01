@@ -1,0 +1,16 @@
+{
+  "name": "constraint-motion-layout",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Constraint-driven motion layout engine and animation editor",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node tests/core.test.mjs",
+    "test:ui": "node tests/ui.test.mjs"
+  },
+  "devDependencies": {
+    "opentype.js": "^2.0.0",
+    "playwright": "^1.65.2"
+  }
+}

@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Constraint Motion Editor</title>
+  <style>
+    /* Load the bundled fonts so the browser measures the same glyphs the
+       headless kernel does. */
+    @font-face { font-family: 'DejaVu Sans'; src: url('/assets/fonts/DejaVuSans.ttf') format('truetype'); font-weight: 400; font-style: normal; }
+    @font-face { font-family: 'DejaVu Sans'; src: url('/assets/fonts/DejaVuSans-Bold.ttf') format('truetype'); font-weight: 700; font-style: normal; }
+    @font-face { font-family: 'DejaVu Sans Mono'; src: url('/assets/fonts/DejaVuSansMono.ttf') format('truetype'); font-weight: 400; font-style: normal; }
+  </style>
+  <link rel="stylesheet" href="/web/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="dot"></span>
+      <strong>Constraint Motion</strong>
+      <span class="sub">layout-constrained motion engine</span>
+    </div>
+    <div class="controls">
+      <button id="btn-play" class="primary" title="Play / pause (space)">Play</button>
+      <button id="btn-replay" title="Restart from 0">Replay</button>
+      <label class="scrub">
+        <input id="scrub" type="range" min="0" max="1000" value="0" step="1" />
+        <span id="time-label">0.00s</span>
+      </label>
+      <span class="sep"></span>
+      <button id="btn-mode-authored">Authored</button>
+      <button id="btn-mode-solved" class="active">Solved</button>
+      <button id="btn-solve" class="solve" title="Run the constraint solver">Re-solve</button>
+      <button id="btn-reset">Reset edits</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="stage-wrap">
+      <div class="stage-head">
+        <div class="badges">
+          <span id="status-pill" class="pill">compiling…</span>
+          <span id="solve-pill" class="pill ghost">solver idle</span>
+        </div>
+        <div class="legend">
+          <span><i class="sw sw-poly"></i>oriented rect</span>
+          <span><i class="sw sw-aabb"></i>screen AABB</span>
+          <span><i class="sw sw-anchor"></i>anchor</span>
+          <span><i class="sw sw-path"></i>target path</span>
+          <span><i class="sw sw-bad"></i>conflict</span>
+        </div>
+      </div>
+      <div class="canvas-holder">
+        <canvas id="canvas" width="1080" height="720" tabindex="0"
+          aria-label="Motion canvas. Drag the square handles to move layout anchors."></canvas>
+        <div id="empty-hint" class="empty-hint hidden"></div>
+      </div>
+      <div class="timeline-wrap">
+        <canvas id="timeline" height="64"></canvas>
+        <div class="tailnote" id="coverage-note"></div>
+      </div>
+    </section>
+
+    <aside class="inspector">
+      <nav class="tabs" role="tablist">
+        <button class="tab active" data-tab="result">Result</button>
+        <button class="tab" data-tab="objects">Objects</button>
+        <button class="tab" data-tab="constraints">Constraints</button>
+        <button class="tab" data-tab="scene">Scene</button>
+      </nav>
+
+      <div class="tab-body" id="tab-result">
+        <div class="summary-grid">
+          <div class="stat"><span id="stat-status" class="stat-v">—</span><span class="stat-k">verdict</span></div>
+          <div class="stat"><span id="stat-violated" class="stat-v">—</span><span class="stat-k">violated</span></div>
+          <div class="stat"><span id="stat-worst" class="stat-v">—</span><span class="stat-k">worst residual</span></div>
+          <div class="stat"><span id="stat-frames" class="stat-v">—</span><span class="stat-k">breakpoints</span></div>
+        </div>
+        <div class="coverage" id="result-coverage"></div>
+        <div class="section-title">Constraints at playhead <span id="playhead-time" class="muted"></span></div>
+        <div id="live-constraints" class="live-list"></div>
+        <div class="section-title">Motion composition (solved)</div>
+        <div id="composition" class="live-list"></div>
+        <div class="section-title sm">Constraint conflicts</div>
+        <div id="conflicts" class="conflict-list"></div>
+        <div class="section-title sm">Solver decisions &amp; conflict evidence</div>
+        <div id="solver-log" class="conflict-list"></div>
+        <div class="section-title sm">Verification coverage</div>
+        <div id="coverage-limits" class="coverage-limit"></div>
+      </div>
+
+      <div class="tab-body hidden" id="tab-objects">
+        <p class="hint">Drag the square handles on the canvas to move an object's layout anchor. Corner handles resize; the badge handle snaps onto the orb outline.</p>
+        <div id="object-list" class="object-list"></div>
+      </div>
+
+      <div class="tab-body hidden" id="tab-constraints">
+        <div id="constraint-list" class="constraint-list"></div>
+      </div>
+
+      <div class="tab-body hidden" id="tab-scene">
+        <div class="section-title">Scene JSON</div>
+        <p class="hint">This is the authored document the kernel compiled. Solved corrections live separately, so you can always return to the authored motion.</p>
+        <textarea id="scene-json" spellcheck="false"></textarea>
+        <div class="row">
+          <button id="btn-apply-json" class="solve">Compile JSON</button>
+          <select id="scene-select" title="Load a bundled scene"></select>
+        </div>
+        <div id="json-error" class="json-error"></div>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="foot">
+    <span id="foot-status">booting kernel…</span>
+    <span class="grow"></span>
+    <span class="muted">drag anchors · space to play · ← → to scrub</span>
+  </footer>
+
+  <script type="module" src="/web/app.mjs"></script>
+</body>
+</html>

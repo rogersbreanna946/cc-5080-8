@@ -1,0 +1,214 @@
+{
+  "name": "Pinned badge",
+  "duration": 3,
+  "fps": 60,
+  "canvas": {
+    "width": 1180,
+    "height": 760
+  },
+  "objects": [
+    {
+      "id": "card",
+      "type": "rect",
+      "label": "Moving card drifts up over the pillar",
+      "w": 300,
+      "h": 120,
+      "x": [
+        {
+          "t": 0,
+          "v": -360
+        },
+        {
+          "t": 3,
+          "v": 360
+        }
+      ],
+      "y": [
+        {
+          "t": 0,
+          "v": 0
+        },
+        {
+          "t": 3,
+          "v": 0
+        }
+      ],
+      "angle": [
+        {
+          "t": 0,
+          "v": 0
+        },
+        {
+          "t": 1,
+          "v": 2
+        },
+        {
+          "t": 2,
+          "v": -2
+        },
+        {
+          "t": 3,
+          "v": 0
+        }
+      ],
+      "anchor": {
+        "to": "frame",
+        "pt": {
+          "sx": 0,
+          "sy": 0
+        }
+      },
+      "movable": true,
+      "style": {
+        "fill": "#355c7d",
+        "radius": 22
+      }
+    },
+    {
+      "id": "title",
+      "type": "text",
+      "label": "Rides card centre, grows",
+      "text": [
+        {
+          "t": 0,
+          "text": "Release"
+        },
+        {
+          "t": 0.9,
+          "text": "Release notes"
+        },
+        {
+          "t": 2,
+          "text": "Release notes ✦"
+        }
+      ],
+      "font": {
+        "family": "DejaVu Sans",
+        "size": 24,
+        "weight": 400
+      },
+      "x": 0,
+      "y": 0,
+      "anchor": {
+        "to": "card",
+        "pt": {
+          "box": "center"
+        }
+      },
+      "movable": false,
+      "padX": 10,
+      "padY": 6,
+      "textAlign": "center",
+      "style": {
+        "fill": "rgba(255,255,255,0)",
+        "ink": "#eef3f8"
+      }
+    },
+    {
+      "id": "badge",
+      "type": "rect",
+      "label": "Pinned to the card's left edge and rides it",
+      "w": 96,
+      "h": 32,
+      "x": 0,
+      "y": 0,
+      "anchor": {
+        "to": "card",
+        "pt": {
+          "sx": -1,
+          "sy": 0
+        }
+      },
+      "movable": false,
+      "style": {
+        "fill": "#f4a261",
+        "radius": 8
+      }
+    },
+    {
+      "id": "pillar",
+      "type": "rect",
+      "label": "Fixed pillar in the card's way",
+      "w": 70,
+      "h": 140,
+      "x": 0,
+      "y": 130,
+      "anchor": {
+        "to": "frame",
+        "pt": {
+          "sx": 0,
+          "sy": 0
+        }
+      },
+      "movable": false,
+      "style": {
+        "fill": "#6e7681",
+        "radius": 6
+      }
+    }
+  ],
+  "frame": [
+    {
+      "t": 0,
+      "w": 1180,
+      "h": 760
+    }
+  ],
+  "constraints": [
+    {
+      "id": "separate",
+      "type": "separate-all",
+      "gap": 14,
+      "exclude": [
+        [
+          "card",
+          "title"
+        ],
+        [
+          "card",
+          "badge"
+        ],
+        [
+          "title",
+          "badge"
+        ]
+      ]
+    },
+    {
+      "id": "frame-safe",
+      "type": "inside-frame",
+      "objects": [
+        "card",
+        "title",
+        "badge",
+        "pillar"
+      ],
+      "margin": 12
+    },
+    {
+      "id": "badge-pinned",
+      "type": "anchored",
+      "object": "badge",
+      "self": {
+        "box": "center"
+      },
+      "to": "card",
+      "mode": "at-most",
+      "gap": 10,
+      "label": "badge rides the card edge"
+    }
+  ],
+  "solver": {
+    "lockEndpoints": true,
+    "maxPasses": 10
+  },
+  "locks": [
+    {
+      "object": "badge",
+      "t0": 0,
+      "t1": 3,
+      "kind": "window",
+      "label": "badge is pinned"
+    }
+  ]
+}

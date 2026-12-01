@@ -1,0 +1,217 @@
+{
+  "name": "Dynamic frame",
+  "duration": 3,
+  "fps": 60,
+  "canvas": {
+    "width": 1200,
+    "height": 760
+  },
+  "objects": [
+    {
+      "id": "panel",
+      "type": "rect",
+      "label": "Right-edge panel squeezed by the narrowing canvas",
+      "w": 220,
+      "h": 140,
+      "x": [
+        {
+          "t": 0,
+          "v": 460
+        },
+        {
+          "t": 1.2,
+          "v": 500
+        },
+        {
+          "t": 2.1,
+          "v": 470
+        },
+        {
+          "t": 3,
+          "v": 440
+        }
+      ],
+      "y": [
+        {
+          "t": 0,
+          "v": 120
+        },
+        {
+          "t": 1.5,
+          "v": 90
+        },
+        {
+          "t": 3,
+          "v": 70
+        }
+      ],
+      "angle": [
+        {
+          "t": 0,
+          "v": 0
+        },
+        {
+          "t": 3,
+          "v": 8
+        }
+      ],
+      "anchor": {
+        "to": "frame",
+        "pt": {
+          "sx": 0,
+          "sy": 0
+        }
+      },
+      "movable": true,
+      "style": {
+        "fill": "#2a9d8f",
+        "radius": 16
+      }
+    },
+    {
+      "id": "chip",
+      "type": "text",
+      "label": "Chip pinned to the top edge, grows",
+      "text": [
+        {
+          "t": 0,
+          "text": "Aspect"
+        },
+        {
+          "t": 1.1,
+          "text": "Aspect changes"
+        },
+        {
+          "t": 2,
+          "text": "Aspect changes live"
+        }
+      ],
+      "font": {
+        "family": "DejaVu Sans",
+        "size": 32,
+        "weight": 700
+      },
+      "x": 0,
+      "y": 46,
+      "anchor": {
+        "to": "frame",
+        "pt": {
+          "sx": 0,
+          "sy": -1
+        }
+      },
+      "movable": false,
+      "padX": 16,
+      "padY": 6,
+      "textAlign": "center",
+      "style": {
+        "fill": "rgba(255,255,255,0.92)",
+        "ink": "#1d1d1f"
+      }
+    },
+    {
+      "id": "sweep",
+      "type": "rect",
+      "label": "Block sweeping past the panel",
+      "w": 110,
+      "h": 110,
+      "x": [
+        {
+          "t": 0,
+          "v": -490
+        },
+        {
+          "t": 3,
+          "v": 360
+        }
+      ],
+      "y": [
+        {
+          "t": 0,
+          "v": -140
+        },
+        {
+          "t": 3,
+          "v": -120
+        }
+      ],
+      "angle": [
+        {
+          "t": 0,
+          "v": -20
+        },
+        {
+          "t": 3,
+          "v": 20
+        }
+      ],
+      "anchor": {
+        "to": "frame",
+        "pt": {
+          "sx": 0,
+          "sy": 0
+        }
+      },
+      "movable": true,
+      "style": {
+        "fill": "#5b9dff",
+        "radius": 14
+      }
+    }
+  ],
+  "frame": [
+    {
+      "t": 0,
+      "w": 1200,
+      "h": 760
+    },
+    {
+      "t": 1.2,
+      "w": 820,
+      "h": 1040
+    },
+    {
+      "t": 2.1,
+      "w": 1480,
+      "h": 640
+    },
+    {
+      "t": 3,
+      "w": 1160,
+      "h": 780
+    }
+  ],
+  "constraints": [
+    {
+      "id": "separate",
+      "type": "separate-all",
+      "gap": 14
+    },
+    {
+      "id": "inside",
+      "type": "inside-frame",
+      "objects": [
+        "panel",
+        "chip",
+        "sweep"
+      ],
+      "margin": 12
+    },
+    {
+      "id": "chip-pinned",
+      "type": "anchored",
+      "object": "chip",
+      "self": {
+        "box": "center"
+      },
+      "to": "frame",
+      "mode": "at-most",
+      "gap": 60,
+      "label": "chip hangs just below the top edge"
+    }
+  ],
+  "solver": {
+    "lockEndpoints": true,
+    "maxPasses": 12
+  }
+}

@@ -1,0 +1,16 @@
+{
+"name": "constraint-motion-test",
+"duration": 3.2,
+"fps": 60,
+"canvas": { "width": 960, "height": 540 },
+"objects": [
+  {
+    "id": "frame",
+    "type": "rect",
+    "w": 960, "h": 540,
+    "x": 0, "y": 0,
+    "angle": [{ "t": 0, "v": 0 }, { "t": 3.2, "v": 45 }],
+    "anchor": { "to": "frame", "pt": { "sx": 0, "sy": 0 } }
+  }
+]
+}

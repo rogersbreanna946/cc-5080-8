@@ -1,0 +1,323 @@
+{
+  "name": "Opposing tokens",
+  "duration": 3,
+  "fps": 60,
+  "canvas": {
+    "width": 1280,
+    "height": 800
+  },
+  "objects": [
+    {
+      "id": "orb",
+      "type": "rect",
+      "label": "Left orb",
+      "w": 96,
+      "h": 96,
+      "x": [
+        {
+          "t": 0,
+          "v": -460
+        },
+        {
+          "t": 1,
+          "v": -60
+        },
+        {
+          "t": 1.6,
+          "v": -60
+        },
+        {
+          "t": 3,
+          "v": 330
+        }
+      ],
+      "y": [
+        {
+          "t": 0,
+          "v": -30
+        },
+        {
+          "t": 1.5,
+          "v": 0
+        },
+        {
+          "t": 2.2,
+          "v": -30
+        },
+        {
+          "t": 3,
+          "v": 0
+        }
+      ],
+      "sx": [
+        {
+          "t": 0,
+          "v": 1
+        },
+        {
+          "t": 2.1,
+          "v": 1.16
+        },
+        {
+          "t": 2.6,
+          "v": 1
+        }
+      ],
+      "angle": [
+        {
+          "t": 0,
+          "v": 0
+        },
+        {
+          "t": 3,
+          "v": 100
+        }
+      ],
+      "anchor": {
+        "to": "frame",
+        "pt": {
+          "sx": 0,
+          "sy": 0
+        }
+      },
+      "movable": true,
+      "style": {
+        "fill": "#355c7d",
+        "radius": 18
+      }
+    },
+    {
+      "id": "jade",
+      "type": "rect",
+      "label": "Right orb",
+      "w": 120,
+      "h": 120,
+      "x": [
+        {
+          "t": 0,
+          "v": 460
+        },
+        {
+          "t": 1.2,
+          "v": 100
+        },
+        {
+          "t": 2,
+          "v": 20
+        },
+        {
+          "t": 3,
+          "v": -330
+        }
+      ],
+      "y": [
+        {
+          "t": 0,
+          "v": 40
+        },
+        {
+          "t": 1.6,
+          "v": 0
+        },
+        {
+          "t": 2.4,
+          "v": 0
+        },
+        {
+          "t": 3,
+          "v": 40
+        }
+      ],
+      "angle": [
+        {
+          "t": 0,
+          "v": 0
+        },
+        {
+          "t": 2.2,
+          "v": 50
+        },
+        {
+          "t": 3,
+          "v": -40
+        }
+      ],
+      "anchor": {
+        "to": "frame",
+        "pt": {
+          "sx": 0,
+          "sy": 0
+        }
+      },
+      "movable": true,
+      "style": {
+        "fill": "#2a9d8f",
+        "radius": 14
+      }
+    },
+    {
+      "id": "label",
+      "type": "text",
+      "label": "Length-changing label",
+      "text": [
+        {
+          "t": 0,
+          "text": "Move"
+        },
+        {
+          "t": 1.1,
+          "text": "Move steadily"
+        },
+        {
+          "t": 2,
+          "text": "Move steadily through the crossing"
+        }
+      ],
+      "font": {
+        "family": "DejaVu Sans",
+        "size": 34,
+        "weight": 700
+      },
+      "x": [
+        {
+          "t": 0,
+          "v": -330
+        },
+        {
+          "t": 1.5,
+          "v": 0
+        },
+        {
+          "t": 3,
+          "v": 110
+        }
+      ],
+      "y": [
+        {
+          "t": 0,
+          "v": 255
+        },
+        {
+          "t": 3,
+          "v": 255
+        }
+      ],
+      "anchor": {
+        "to": "frame",
+        "pt": {
+          "sx": 0,
+          "sy": -1
+        }
+      },
+      "padX": 16,
+      "padY": 10,
+      "movable": false,
+      "style": {
+        "fill": "rgba(255,255,255,0.92)",
+        "ink": "#1d1d1f"
+      }
+    },
+    {
+      "id": "badge",
+      "type": "rect",
+      "label": "Pinned badge (rides the orb)",
+      "w": 72,
+      "h": 30,
+      "x": 0,
+      "y": 0,
+      "anchor": {
+        "to": "orb",
+        "pt": {
+          "sx": -1,
+          "sy": 0
+        }
+      },
+      "movable": false,
+      "style": {
+        "fill": "#f4a261",
+        "radius": 6
+      }
+    }
+  ],
+  "frame": [
+    {
+      "t": 0,
+      "w": 1280,
+      "h": 800
+    },
+    {
+      "t": 1.7,
+      "w": 1120,
+      "h": 880
+    },
+    {
+      "t": 3,
+      "w": 1360,
+      "h": 720
+    }
+  ],
+  "constraints": [
+    {
+      "id": "separation",
+      "type": "separate-all",
+      "gap": 14,
+      "exclude": [
+        [
+          "badge",
+          "orb"
+        ],
+        [
+          "badge",
+          "jade"
+        ],
+        [
+          "badge",
+          "label"
+        ]
+      ]
+    },
+    {
+      "id": "frame-safe",
+      "type": "inside-frame",
+      "objects": [
+        "orb",
+        "jade",
+        "label",
+        "badge"
+      ],
+      "margin": 12
+    },
+    {
+      "id": "badge-pinned",
+      "type": "anchored",
+      "object": "badge",
+      "self": {
+        "box": "center"
+      },
+      "to": "orb",
+      "mode": "at-most",
+      "gap": 18,
+      "label": "badge rides the orb edge"
+    }
+  ],
+  "solver": {
+    "lockEndpoints": true,
+    "maxPasses": 12
+  },
+  "locks": [
+    {
+      "object": "orb",
+      "t0": 0,
+      "t1": 0.3,
+      "kind": "window",
+      "label": "orb entrance"
+    },
+    {
+      "object": "label",
+      "t0": 0,
+      "t1": 3,
+      "kind": "window",
+      "label": "label path authored"
+    }
+  ]
+}
