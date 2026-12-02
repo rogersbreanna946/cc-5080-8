@@ -87,6 +87,17 @@
         <div id="solver-log" class="conflict-list"></div>
         <div class="section-title sm">Verification coverage</div>
         <div id="coverage-limits" class="coverage-limit"></div>
+        <div class="section-title sm">Layout check (independent time-domain acceptance)</div>
+        <div class="coverage" id="accept-verdict"></div>
+        <div class="row">
+          <button id="btn-accept-check" class="solve" title="Run the independent acceptance oracle on the current mode">Run acceptance check</button>
+          <select id="accept-strategy" title="Analysis strategy">
+            <option value="auto">auto (analytic where exact)</option>
+            <option value="analytic">analytic only</option>
+            <option value="adaptive">adaptive only</option>
+          </select>
+        </div>
+        <div id="acceptance" class="conflict-list"></div>
       </div>
 
       <div class="tab-body hidden" id="tab-objects">

@@ -12,6 +12,7 @@ import { createBrowserMeasurer } from '../src/text.mjs';
 import { compileScene, worldPose, intrinsicSize, anchorPointInRect, SceneError } from '../src/scene.mjs';
 import { normalizeConstraints, verifyScene, evalConstraint } from '../src/verify.mjs';
 import { solveScene } from '../src/solver.mjs';
+import { acceptScene, frameScan, scanDisagreements } from '../src/accept.mjs';
 import { makeRenderer, exportPng } from './render.mjs';
 
 const $ = (sel) => document.querySelector(sel);
@@ -26,6 +27,8 @@ const el = {
   solverLog: $('#solver-log'),
   composition: $('#composition'),
   coverageLimits: $('#coverage-limits'), playheadTime: $('#playhead-time'),
+  acceptVerdict: $('#accept-verdict'), acceptance: $('#acceptance'),
+  acceptCheck: $('#btn-accept-check'), acceptStrategy: $('#accept-strategy'),
   objectList: $('#object-list'), constraintList: $('#constraint-list'),
   sceneJson: $('#scene-json'), applyJson: $('#btn-apply-json'), sceneSelect: $('#scene-select'),
   jsonError: $('#json-error'), footStatus: $('#foot-status'), emptyHint: $('#empty-hint'),
@@ -50,6 +53,7 @@ const state = {
   renderer: null,
   viewW: 900, viewH: 600,
   live: [],
+  acceptance: null,
   error: null,
   lastSolveMs: null,
 };
@@ -97,6 +101,7 @@ async function loadScene(path) {
     state.solvedDoc = null;
     state.solution = null;
     state.selected = null;
+    state.acceptance = null;
     state.t = 0;
     state.playing = false;
     el.play.textContent = 'Play';
@@ -138,6 +143,7 @@ async function compileAll(autoSolve) {
     const solvedConstraints = normalizeConstraints(solvedScene);
     state.solvedReport = verifyScene(solvedScene, { constraints: solvedConstraints, maxDepth: 16 });
     state.solvedReport.constraintDefs = solvedConstraints;
+    state.acceptance = null;
 
     el.footStatus.textContent = 'ready';
     state.scenes = { authored: { scene: authoredScene, report: state.authoredReport, defs: state.constraints },
@@ -145,6 +151,7 @@ async function compileAll(autoSolve) {
     state.scene = state.scenes[state.mode].scene;
     state.report = state.scenes[state.mode].report;
     state.constraints = state.scenes[state.mode].defs;
+    state.acceptance = null;
     updateAll();
   } catch (err) {
     showError(err);
@@ -323,6 +330,7 @@ function updateAll() {
 
   renderObjects();
   renderConstraints();
+  renderAcceptance();
   requestAnimationFrame(() => { rafDirty = true; });
 }
 
@@ -473,7 +481,79 @@ function describeConstraint(c) {
 }
 
 // ---------------------------------------------------------------------------
-// dragging objects / anchors
+// Independent time-domain acceptance (src/accept.mjs). This is the graphical
+// entry point for the layout check: it re-decides the current mode from
+// scratch, shows the continuous violated windows, first crossing, exceedance
+// and undetermined spans, and flags where a fixed-fps scan disagrees.
+
+function runAcceptance(strategy = 'auto') {
+  if (!state.scene) return null;
+  try {
+    const report = acceptScene(state.scene, {
+      constraints: state.constraints, strategy, eps: 1e-7, maxDepth: 18,
+    });
+    const scan = frameScan(state.scene, state.constraints, state.scene.fps || 30);
+    const disagreements = scanDisagreements(report, scan);
+    state.acceptance = { mode: state.mode, report, scan, disagreements };
+    return state.acceptance;
+  } catch (err) {
+    state.acceptance = { error: String(err.message || err) };
+    return state.acceptance;
+  }
+}
+
+function renderAcceptance() {
+  const acc = state.acceptance;
+  if (!acc) {
+    el.acceptVerdict.textContent = 'Not run yet. Press "Run acceptance check" to re-decide this mode independently.';
+    el.acceptance.innerHTML = '';
+    return;
+  }
+  if (acc.error) {
+    el.acceptVerdict.textContent = 'Acceptance check failed: ' + acc.error;
+    el.acceptance.innerHTML = '';
+    return;
+  }
+  const { report, disagreements } = acc;
+  const cls = report.status === 'accepted' ? 'ok' : report.status === 'rejected' ? 'bad' : 'warn';
+  el.acceptVerdict.innerHTML = `<b>${escapeHtml(report.status)}</b> · ${acceptedCount(report)} accepted, ` +
+    `${report.rejectedWindows} violated window(s), ${report.undeterminedWindows} undetermined · ` +
+    `${report.coverage.samples} exact evaluations, ${report.coverage.subdivisions} subdivisions` +
+    (report.coverage.budgetExhausted ? `, budget exhausted ${report.coverage.budgetExhausted}` : '');
+  el.acceptVerdict.className = 'coverage';
+  const cards = [];
+  for (const r of report.constraints) {
+    const tag = r.status === 'accepted' ? 'ok' : r.status === 'rejected' ? 'bad' : 'warn';
+    let why;
+    if (r.status === 'rejected' && r.firstCollision) {
+      why = `First crossing @${r.firstCollision.t}s — ${r.firstCollision.end >= r.firstCollision.t ? `through ${r.firstCollision.end}s` : ''} ` +
+        `at (${r.firstCollision.position[0]}, ${r.firstCollision.position[1]}), exceedance ${r.firstCollision.residual}px.`;
+    } else if (r.status === 'undetermined') {
+      why = `Not proven: ${r.undeterminedWindows.map((w) => `[${w.t0}–${w.t1}s]`).join(' ') || 'analysis budget exhausted'}.`;
+    } else {
+      why = 'Cleared over the whole declared window by exact-cubic or conservative analysis.';
+    }
+    cards.push(`<div class="card ${tag === 'ok' ? '' : tag}">
+      <div class="hd"><span class="title">${escapeHtml(r.label || r.id)}</span><span class="tag ${tag}">${escapeHtml(r.status)} · ${escapeHtml(r.strategy)}</span></div>
+      <div class="why">${escapeHtml(why)}</div>
+    </div>`);
+  }
+  for (const d of disagreements) {
+    const label = d.kind === 'missed' ? 'frame scan missed this violation'
+      : d.kind === 'none-inside-first-window' ? 'frame scan has no sample inside the first window'
+      : `frame scan is late by ${d.lag}s`;
+    cards.push(`<div class="card warn">
+      <div class="hd"><span class="title">${escapeHtml(d.id)}</span><span class="tag warn">${escapeHtml(label)}</span></div>
+      <div class="why">True first collision @${d.trueT}s at (${d.truePos}); the ${escapeHtml(String(state.scene.fps || 30))}fps grid reports ${d.scanT != null ? `@${d.scanT}s at (${d.scanPos})` : 'no collision'}.</div>
+    </div>`);
+  }
+  el.acceptance.innerHTML = cards.join('') ||
+    '<div class="card"><div class="why">All constraints accepted.</div></div>';
+}
+
+function acceptedCount(report) {
+  return report.constraints.filter((r) => r.status === 'accepted').length;
+}
 
 function hitTest(clientX, clientY) {
   if (!state.scene || !state.lastVt) return null;
@@ -602,6 +682,7 @@ function bindUI() {
     rafDirty = true;
   };
   el.modeAuthored.onclick = () => setMode('authored');
+  el.acceptCheck.onclick = () => { runAcceptance(el.acceptStrategy.value); renderAcceptance(); };
   el.modeSolved.onclick = () => setMode('solved');
   el.solve.onclick = async () => { await reSolve(); };
   el.reset.onclick = async () => {
@@ -676,6 +757,8 @@ function bindUI() {
       return c ? evalConstraint(state.scene, c, t) : null;
     },
     worldPoseAt: (id, t) => worldPose(state.scene, id, t),
+    runAcceptance: (strategy) => { const a = runAcceptance(strategy); renderAcceptance(); return a; },
+    getAcceptance: () => state.acceptance,
   };
 }
 
